@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. This project follows [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- README and `assets/` use the website's logo (the « SPORTS ┊ HUB » ticket, light and dark variants; `assets/logo.png` is the « S ┊ H » mark) instead of the old lightning icon.
+
 ## [2.0.0] — 2026-12-10
 
 Audit fixes: valid and much smaller tool output, quota protection, and a hardened HTTP mode. Three breaking changes, listed below.
