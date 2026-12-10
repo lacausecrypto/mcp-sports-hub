@@ -2,16 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.lacausecrypto/sports-hub",
   "description": "42 sports API providers, 410 tools: scores, stats, odds, esports, chess, motorsport & more.",
+  "websiteUrl": "https://mcp-sport-hub.com",
   "repository": {
     "url": "https://github.com/lacausecrypto/mcp-sports-hub",
     "source": "github"
   },
-  "version": "1.4.1",
+  "version": "2.0.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "mcp-sports-hub",
-      "version": "1.4.1",
+      "version": "2.0.0",
       "transport": {
         "type": "stdio"
       },
