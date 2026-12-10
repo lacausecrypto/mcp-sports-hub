@@ -1,5 +1,10 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Sports Hub" width="128" height="128">
+  <a href="https://mcp-sport-hub.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logo-inverse.svg">
+      <img src="assets/logo.svg" alt="Sports Hub" width="360">
+    </picture>
+  </a>
 </p>
 
 <h1 align="center">Sports Hub MCP Server</h1>
