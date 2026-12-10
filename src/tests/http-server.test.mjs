@@ -74,6 +74,19 @@ describe("HTTP transport", () => {
     assert.equal(status, 403);
   });
 
+  it("reports the official website in serverInfo", async () => {
+    const { base } = await start({});
+    const response = await post(base, INIT);
+    assert.equal(response.status, 200);
+    const body = await response.text();
+    const json = response.headers.get("content-type")?.includes("text/event-stream")
+      ? body.split("\n").find((line) => line.startsWith("data: "))?.slice(6)
+      : body;
+    assert.ok(json, `no JSON-RPC payload in: ${body}`);
+    const { result } = JSON.parse(json);
+    assert.equal(result.serverInfo.websiteUrl, "https://mcp-sport-hub.com");
+  });
+
   it("only an initialize request opens a session", async () => {
     const { base } = await start({});
     const response = await post(base, { jsonrpc: "2.0", id: 1, method: "tools/list" });

@@ -2,7 +2,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { VERSION } from "./shared/version.js";
+import { HOMEPAGE, VERSION } from "./shared/version.js";
 import { captureToolAnnotations } from "./shared/annotations.js";
 import { installToolPipeline } from "./shared/tool-pipeline.js";
 import { installSchemaSlimming } from "./shared/slim.js";
@@ -142,7 +142,7 @@ const INSTRUCTIONS = [
 
 async function buildServer(selected: string[], verbose: boolean): Promise<McpServer> {
   const server = new McpServer(
-    { name: "sports-hub", version: VERSION },
+    { name: "sports-hub", version: VERSION, websiteUrl: HOMEPAGE },
     { instructions: INSTRUCTIONS },
   );
 

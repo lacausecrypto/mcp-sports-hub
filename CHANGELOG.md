@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. This project follows [semantic versioning](https://semver.org/).
 
-## [2.0.0] — 2026-11-22
+## [2.0.0] — 2026-12-10
 
 Audit fixes: valid and much smaller tool output, quota protection, and a hardened HTTP mode. Three breaking changes, listed below.
 
@@ -25,6 +25,7 @@ Audit fixes: valid and much smaller tool output, quota protection, and a hardene
 - Transitive dependency advisories resolved (`body-parser` DoS, `@hono/node-server`, `fast-uri`); `npm audit` reports 0.
 
 ### Added
+- **Official website: <https://mcp-sport-hub.com>.** It is now the package homepage (npm, `manifest.json`), the MCP Registry `websiteUrl`, and the `websiteUrl` the server reports in `initialize`, which clients show on their server details screen.
 - Cache byte budget (`SPORTS_HUB_CACHE_MAX_BYTES`, 64 MB; entries over 2 MB are not cached) alongside the entry cap.
 - Per-provider TTLs: finished F1 seasons 24 h (current 5 min), golf courses 24 h, boxing and MMA 6 h, SportsDataIO 1 h, Chess.com 10 min, Highlightly 10 min, API-Sports family and CricketData 5 min.
 - Gateway auth (`SPORTS_HUB_GATEWAY_TOKEN`), ported from the private web origin.

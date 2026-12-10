@@ -5,6 +5,10 @@
 <h1 align="center">Sports Hub MCP Server</h1>
 
 <p align="center">
+  <a href="https://mcp-sport-hub.com"><strong>mcp-sport-hub.com</strong></a> · <a href="https://www.npmjs.com/package/mcp-sports-hub">npm</a> · <a href="https://github.com/lacausecrypto/mcp-sports-hub/issues">Issues</a>
+</p>
+
+<p align="center">
   <a href="https://www.npmjs.com/package/mcp-sports-hub"><img src="https://img.shields.io/npm/v/mcp-sports-hub?color=CB3837&logo=npm&logoColor=white" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/mcp-sports-hub"><img src="https://img.shields.io/npm/dt/mcp-sports-hub?color=CB3837&logo=npm&logoColor=white" alt="npm downloads"></a>
   <a href="https://github.com/lacausecrypto/mcp-sports-hub/actions"><img src="https://github.com/lacausecrypto/mcp-sports-hub/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -21,7 +25,7 @@
   <img src="https://img.shields.io/badge/macOS-supported-lightgrey?logo=apple&logoColor=white" alt="macOS">
   <img src="https://img.shields.io/badge/Linux-supported-lightgrey?logo=linux&logoColor=white" alt="Linux">
   <img src="https://img.shields.io/badge/Windows-supported-lightgrey?logo=windows&logoColor=white" alt="Windows">
-  <img src="https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white" alt="Node.js">
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
 </p>
 
@@ -495,6 +499,13 @@ Each provider exports `register(server)`. Keys are checked at call time, not sta
 4. Import + call in `src/index.ts`
 5. `npm run build` to verify
 6. Submit a PR
+
+## Links
+
+- Website: <https://mcp-sport-hub.com>
+- Source: <https://github.com/lacausecrypto/mcp-sports-hub>
+- npm: <https://www.npmjs.com/package/mcp-sports-hub>
+- Issues: <https://github.com/lacausecrypto/mcp-sports-hub/issues>
 
 ## License
 

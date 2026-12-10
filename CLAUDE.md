@@ -1,5 +1,7 @@
 # Sports Hub MCP Server
 
+Website: https://mcp-sport-hub.com · Source: https://github.com/lacausecrypto/mcp-sports-hub
+
 Unified MCP server — 42 providers, 410 tools, one process.
 Covers: NFL, NBA, EuroLeague, MLB, NHL, Soccer, F1, MotoGP, Formula E, NASCAR, Tennis, Cricket, MMA, Boxing, Golf, Esports, Rugby, Volleyball, Handball, College Sports, Chess, AFL, NFL fantasy, and more.
 Also exposes MCP **resources** (provider/preset catalogs at `sportshub://...`) and **prompts** (curated workflows like `whats-on-today`, `compare-odds`, `motorsport-weekend`).
