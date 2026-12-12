@@ -1,5 +1,7 @@
 # Sports Hub MCP Server
 
+Website: https://mcp-sport-hub.com · Source: https://github.com/lacausecrypto/mcp-sports-hub
+
 Unified MCP server — 43 providers, 413 tools, one process.
 Covers: NFL, NBA, EuroLeague, MLB, NHL, Soccer, F1, MotoGP, Formula E, NASCAR, Tennis, Cricket, MMA, Boxing, Golf, Esports, Rugby, Volleyball, Handball, College Sports, Chess, AFL, NFL fantasy, and more.
 Also exposes MCP **resources** (provider/preset catalogs at `sportshub://...`) and **prompts** (curated workflows like `whats-on-today`, `compare-odds`, `motorsport-weekend`).
@@ -210,7 +212,7 @@ Port configurable via `SPORTS_HUB_PORT` (default 3000). CORS enabled.
 
 ## Cache
 
-All GET responses are cached in memory for 60 seconds. This protects rate-limited providers from duplicate calls within the same conversation. Configure with `SPORTS_HUB_CACHE_TTL` (seconds, 0 to disable).
+ParlayAPI calls bypass the shared cache and run once per valid invocation. Other providers using the shared GET helper can cache responses for 60 seconds by default. This protects rate-limited providers from duplicate calls within the same conversation. Configure with `SPORTS_HUB_CACHE_TTL` (seconds, 0 to disable).
 
 ## Setup
 

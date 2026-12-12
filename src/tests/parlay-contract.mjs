@@ -33,7 +33,10 @@ test('live ParlayAPI catalogs and one account-backed American odds request', asy
       for (const market of bookmaker.markets) {
         assert.ok(market.key === 'h2h' && Array.isArray(market.outcomes), 'Market filter or shape mismatch.');
         for (const outcome of market.outcomes) {
-          assert.ok(typeof outcome.name === 'string' && Number.isFinite(outcome.price) && Math.abs(outcome.price) >= 100,
+          assert.ok(typeof outcome.name === 'string' && outcome.name.trim(), 'Expected a named outcome.');
+          // A book can leave a side unpriced. Only numeric quotes count as evidence.
+          if (outcome.price === null) continue;
+          assert.ok(Number.isFinite(outcome.price) && Math.abs(outcome.price) >= 100,
             'Expected a named outcome with a numeric American price.');
           quotes++;
         }

@@ -1,5 +1,7 @@
 # Sports Hub MCP Server
 
+Website: <https://mcp-sport-hub.com>
+
 A unified [Model Context Protocol](https://modelcontextprotocol.io/) server that aggregates **41 sports API providers** into a single service. **396 tools** covering scores, stats, odds, esports, college sports, chess, AFL, and more across 70+ sports.
 
 Works with any MCP client (Claude, ChatGPT, Gemini, Cursor, Windsurf, Continue, Cline, Zed) on macOS, Linux, and Windows.

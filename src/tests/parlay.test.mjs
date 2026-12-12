@@ -4,6 +4,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { register } from '../../dist/providers/parlay.js';
+import { installToolPipeline } from '../../dist/shared/tool-pipeline.js';
+import { MAX_RESULT_BYTES } from '../../dist/shared/http.js';
 import { captureToolAnnotations } from '../../dist/shared/annotations.js';
 import { PROVIDER_CATALOG, PRESETS } from '../../dist/shared/catalog.js';
 
@@ -120,5 +122,46 @@ it('keeps credential-bearing URLs and full upstream errors out of results and lo
     assert.equal(response.isError, true);
     const output = JSON.stringify(response) + captured.join('\n');
     for (const marker of [key, url, bodyMarker]) assert.ok(!output.includes(marker));
+  }
+});
+
+it('returns whole quotes and a visible warning when Sports Hub shortens a large board', async t => {
+  process.env.PARLAY_API_KEY = 'fixture-only';
+  const games = Array.from({ length: 240 }, (_, i) => ({
+    id: 'game-' + i, sport_key: 'basketball_nba',
+    bookmakers: [{
+      key: 'sample', is_current: false, verified_at: '2026-12-11T12:00:00Z',
+      markets: [{ key: 'h2h', outcomes: [{ name: 'North', price: -110 }, { name: 'South', price: 105 }] }],
+    }],
+  }));
+  if (MAX_RESULT_BYTES >= JSON.stringify(games).length) {
+    return t.skip('The custom result limit exceeds this fixture.');
+  }
+  let attempts = 0;
+  globalThis.fetch = async () => { attempts++; return ok(games); };
+  const server = new McpServer({ name: 'parlay-output', version: '0.0.0' });
+  const finalize = captureToolAnnotations(server);
+  const restore = installToolPipeline(server);
+  register(server);
+  restore();
+  finalize();
+  const client = new Client({ name: 'offline-client', version: '0.0.0' });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await server.connect(a);
+  await client.connect(b);
+  try {
+    const result = await client.callTool({
+      name: 'parlay_get_odds', arguments: { sport_key: 'basketball_nba' },
+    });
+    assert.equal(attempts, 1);
+    assert.ok(!result.isError);
+    assert.ok(text(result).length <= MAX_RESULT_BYTES);
+    const received = value(result);
+    assert.ok(Array.isArray(received) && received.length > 0 && received.length < games.length);
+    assert.deepEqual(received, games.slice(0, received.length));
+    assert.ok(result.content.slice(1).some(block => /truncated/i.test(block.text)));
+  } finally {
+    await client.close();
+    await server.close();
   }
 });

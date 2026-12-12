@@ -5,6 +5,10 @@
 <h1 align="center">Sports Hub MCP Server</h1>
 
 <p align="center">
+  <a href="https://mcp-sport-hub.com"><strong>mcp-sport-hub.com</strong></a> · <a href="https://www.npmjs.com/package/mcp-sports-hub">npm</a> · <a href="https://github.com/lacausecrypto/mcp-sports-hub/issues">Issues</a>
+</p>
+
+<p align="center">
   <a href="https://www.npmjs.com/package/mcp-sports-hub"><img src="https://img.shields.io/npm/v/mcp-sports-hub?color=CB3837&logo=npm&logoColor=white" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/mcp-sports-hub"><img src="https://img.shields.io/npm/dt/mcp-sports-hub?color=CB3837&logo=npm&logoColor=white" alt="npm downloads"></a>
   <a href="https://github.com/lacausecrypto/mcp-sports-hub/actions"><img src="https://github.com/lacausecrypto/mcp-sports-hub/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -21,7 +25,7 @@
   <img src="https://img.shields.io/badge/macOS-supported-lightgrey?logo=apple&logoColor=white" alt="macOS">
   <img src="https://img.shields.io/badge/Linux-supported-lightgrey?logo=linux&logoColor=white" alt="Linux">
   <img src="https://img.shields.io/badge/Windows-supported-lightgrey?logo=windows&logoColor=white" alt="Windows">
-  <img src="https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white" alt="Node.js">
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
 </p>
 
@@ -71,7 +75,7 @@ A unified MCP server that aggregates **43 sports API providers** into a single s
 
 Uses the **stdio transport** from the [MCP SDK](https://modelcontextprotocol.io). Works with any LLM (Claude, GPT, Gemini, Llama, Mistral, etc.).
 
-**Requirements**: Node.js 18+, npm.
+**Requirements**: Node.js 20+, npm.
 
 ## Providers (43)
 
@@ -189,21 +193,24 @@ SPORTS_HUB_HTTP=1 SPORTS_HUB_PORT=3000 npx mcp-sports-hub
 
 Endpoints:
 - `POST /mcp` — MCP protocol (Streamable HTTP with SSE)
-- `GET /health` — Health check (`{"status":"ok","providers":19,"sessions":0,"mode":"session"}`)
+- `GET /health` — Health check (`{"status":"ok","providers":19,"sessions":0,"mode":"session"}`; behind the token when one is set)
 
 Supports CORS and multi-client session management via the `mcp-session-id` header. Default port: 3000.
 
-Each client gets its own session, created on `initialize` and addressed afterwards by its session id. Building a session costs ~90 ms for the 165-tool `free` preset, paid once per client rather than per request. Idle sessions are reaped.
+Each client gets its own session, created on `initialize` (and only on `initialize`) and addressed afterwards by its session id. Building a session costs ~90 ms and ~4 MB for the 165-tool `free` preset, paid once per client rather than per request. Idle sessions are reaped; a full table evicts the least recently used session instead of refusing new clients.
 
 ```bash
-SPORTS_HUB_MAX_SESSIONS=200   # concurrent sessions before new ones get a 503
-SPORTS_HUB_SESSION_TTL=1800   # seconds a session may sit idle
-SPORTS_HUB_STATELESS=1        # opt out: build a throwaway server per request
+SPORTS_HUB_MAX_SESSIONS=200            # concurrent sessions; the LRU one is evicted beyond this
+SPORTS_HUB_SESSION_TTL=300             # seconds a session may sit idle
+SPORTS_HUB_GATEWAY_TOKEN=<32+ chars>   # require "Authorization: Bearer <token>" on every request
+SPORTS_HUB_MAX_SESSIONS_PER_CLIENT=8   # with a token: cap per X-Sports-Hub-Client id sent by your gateway
+SPORTS_HUB_CACHE_MAX_BYTES=67108864    # response cache budget in bytes (entries over 2 MB are never cached)
+SPORTS_HUB_STATELESS=1                 # opt out: build a throwaway server per request
 ```
 
 `SPORTS_HUB_STATELESS=1` suits several replicas behind a load balancer with no sticky routing. It pays the build cost on every call, so prefer sessions for a single instance.
 
-> **⚠ Security**: HTTP mode binds to `127.0.0.1` (loopback) by default. Setting `SPORTS_HUB_HOST=0.0.0.0` exposes an **unauthenticated** MCP endpoint to your whole network — anyone who can reach it can use your configured API keys. DNS-rebinding protection only blocks browser-origin attacks, not direct clients. Only expose it behind a reverse proxy with auth/TLS. `SPORTS_HUB_CORS_ORIGINS` must list explicit origins (a literal `*` is rejected).
+> **⚠ Security**: HTTP mode binds to `127.0.0.1` (loopback) by default. On any other host the server **refuses to start** without `SPORTS_HUB_GATEWAY_TOKEN` (anyone who can reach it could use your configured API keys); set `SPORTS_HUB_ALLOW_PUBLIC=1` only for a deliberately public, keyless endpoint. DNS-rebinding protection (Host/Origin checks, on every route) only blocks browser-origin attacks, not direct clients. Put TLS in front. `SPORTS_HUB_CORS_ORIGINS` must list explicit origins (a literal `*` is rejected).
 
 ### Hosted (Smithery)
 
@@ -279,9 +286,11 @@ Start with a narrow request:
 }
 ```
 
-Ask your MCP client to call `parlay_get_odds` with these arguments. Catalog entries describe supported keys, not guaranteed coverage for every sport, book and market combination. Check the returned fixtures, market identities and source timestamps before comparing prices. Do not treat a missing or truncated result as a complete board.
+Ask your MCP client to call `parlay_get_odds` with these arguments. Catalog entries describe supported keys, not guaranteed coverage for every sport, book and market combination. Check the returned fixtures, market identities and source timestamps before comparing prices. A null price means that side was unpriced. Do not treat a missing or truncated result as a complete board.
 
-The two catalog requests are anonymous. The odds request uses your account’s credits. For a standard head-to-head market in one region, the documented cost is one credit per request. Limits depend on the plan. The provider makes one request per invocation and caps the upstream response at 4 MiB. The hub’s output limit can reduce what the client sees. [Current plans](https://parlay-api.com/pricing) and [API documentation](https://parlay-api.com/docs).
+To see a moneyline response before connecting an account, open the [keyless preview](https://parlay-api.com/try). It covers up to five events for a selected sport.
+
+The two catalog requests are anonymous. The odds request uses your account’s credits. For one standard head-to-head market, one region costs one credit. An explicit bookmaker list replaces the region count for billing, with one region-equivalent per ten books rounded up. This tool accepts at most five books. Limits depend on the plan. The provider makes one request per invocation and caps the upstream response at 4 MiB. The hub’s output limit can reduce what the client sees. [Current plans](https://parlay-api.com/pricing) and [API documentation](https://parlay-api.com/docs).
 
 Odds include bookmaker verification metadata when supplied. Use `verified_at` for a source check and `line_changed_at` for a price change. A missing clock leaves that time unknown. The time the client received the response is a separate observation.
 
@@ -386,20 +395,22 @@ SPORTS_HUB_PROVIDERS=-sportsdata,-mma npx mcp-sports-hub
 | Preset | Providers | Tools | Needs keys? |
 |--------|-----------|-------|-------------|
 | `free` (default) | 19 no-key providers (espn, nhl, mlb, f1, openf1, openliga, sportsdb, ncaa, sportsrc, lichess, chesscom, squiggle, motogp, formulae, nascar, opendota, sleeper, euroleague, footballdatauk) | ~165 | No |
-| `all` | all 43 providers | 413 | Yes (for key-required providers) |
+| `all` | 43 providers on stdio, 42 on HTTP | 413 on stdio, 410 on HTTP | Yes (for key-required providers) |
 | `chess` | lichess, chesscom | 14 | No |
 | `us-major` | espn, nhl, mlb, ncaa, cfbd, bdl, msf, nascar, sleeper | ~93 | Some |
 | `soccer` | espn, apifootball, footballdata, sportmonks, openliga, sportsrc, footballdatauk, highlightly | ~73 | Some |
 | `f1` | f1, openf1 | 25 | No |
 | `motorsport` | f1, openf1, motogp, formulae, nascar | ~42 | No |
 | `esports` | pandascore, opendota | 25 | Some |
-| `odds` | odds, oddsio, sgo, lumify, parlay | 46 | Yes |
+| `odds` | odds, oddsio, sgo, lumify, parlay (stdio only) | 46 on stdio, 43 on HTTP | Yes for account odds |
 | `cricket` | cricket, entitycricket | 22 | Yes |
 | `golf` | livegolf, golfcourse | 14 | Some |
 
 ### Cache
 
-All GET responses are cached in memory for 60 seconds by default. This protects against duplicate calls and rate limit waste. Configure with:
+ParlayAPI bypasses the shared cache and retry policy. A second odds request can consume credits again.
+
+The shared GET helper caches eligible responses in memory for 60 seconds by default. This protects against duplicate calls and rate limit waste. Configure with:
 
 ```bash
 SPORTS_HUB_CACHE_TTL=120  # seconds (0 to disable)
@@ -409,7 +420,7 @@ The cache key includes a digest of the request's auth headers, so two API keys n
 
 ### Rate limits and retries
 
-`429` and `5xx` responses are retried with exponential backoff, honouring `Retry-After` when the upstream sends one. Client errors (`4xx` other than 408/425/429) and timeouts are not retried.
+The shared GET helper retries eligible `429` and `5xx` responses with exponential backoff, honouring `Retry-After` when the upstream sends one. Client errors (`4xx` other than 408/425/429) and timeouts are not retried.
 
 ```bash
 SPORTS_HUB_MAX_RETRIES=2        # extra attempts after the first (0 disables)
@@ -452,7 +463,7 @@ Beyond tools, the server exposes:
 **Prompts** (curated slash-command workflows over the 413 tools):
 - `whats-on-today` · `compare-odds {event}` · `motorsport-weekend {series}` · `league-standings {league}` · `team-deep-dive {team}` · `f1-race {season} {round}`
 
-All tools are annotated `readOnly` / `idempotent` so clients can skip confirmation prompts.
+The two ParlayAPI catalog tools carry read-only hints. The account-backed `parlay_get_odds` tool sets both `readOnlyHint` and `idempotentHint` to false because a repeat call can use more credits.
 
 ## Architecture
 
@@ -463,7 +474,7 @@ src/
 │   ├── http.ts                 # fetchJson, fetchText, buildUrl, toolResult, errorResult
 │   │                           #   + retry/backoff, coalescing, keyed cache
 │   ├── catalog.ts              # provider catalog + presets (single source of truth)
-│   ├── annotations.ts          # central read-only annotations + titles
+│   ├── annotations.ts          # per-tool MCP hints and titles
 │   ├── tool-pipeline.ts        # central `fields` param, size cap, empty-result hints
 │   ├── projection.ts           # field projection used by the pipeline
 │   ├── slim.ts                 # strips $schema boilerplate from tools/list
@@ -524,6 +535,13 @@ Each provider exports `register(server)`. Keys are checked at call time, not sta
 4. Import + call in `src/index.ts`
 5. `npm run build` to verify
 6. Submit a PR
+
+## Links
+
+- Website: <https://mcp-sport-hub.com>
+- Source: <https://github.com/lacausecrypto/mcp-sports-hub>
+- npm: <https://www.npmjs.com/package/mcp-sports-hub>
+- Issues: <https://github.com/lacausecrypto/mcp-sports-hub/issues>
 
 ## License
 
